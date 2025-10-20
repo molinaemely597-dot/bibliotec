@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ver Libros</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #d8b4fe;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background-color: #9333ea;
+      color: white;
+      padding: 20px;
+      font-size: 32px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .botones {
+      margin: 20px 0;
+    }
+
+    .botones button {
+      background-color: #7e22ce;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .botones button:hover {
+      background-color: #6b21a8;
+    }
+
+    .galeria {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 30px;
+    }
+
+    .libro {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      width: 200px;
+      cursor: pointer;
+      transition: transform 0.2s;
+      overflow: hidden;
+    }
+
+    .libro:hover {
+      transform: scale(1.05);
+    }
+
+    .libro img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+    }
+
+    .libro h3 {
+      margin: 10px 0 5px;
+      color: #4b0082;
+    }
+
+    .libro p {
+      margin: 0 0 10px;
+      font-weight: bold;
+    }
+
+    .detalle {
+      display: none;
+      text-align: left;
+      padding: 10px 15px;
+      font-size: 14px;
+      color: #4b0082;
+      background-color: #f5f3ff;
+      border-top: 1px solid #ddd;
+    }
+
+    .detalle ul {
+      padding-left: 20px;
+    }
+
+    .detalle button {
+      background-color: #16a34a;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .formulario-compra {
+      margin-top: 10px;
+      background: #ede9fe;
+      padding: 10px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .formulario-compra input {
+      width: 90%;
+      margin: 5px 0;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .formulario-compra button {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    footer {
+      background-color: #9333ea;
+      color: white;
+      padding: 15px;
+      font-size: 14px;
+      text-align: center;
+      box-shadow: 0 -2px 6px rgba(0,0,0,0.3);
+    }
+
+    footer a {
+      color: #facc15;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header>📚 Biblioteca Nacional 📚</header>
+
+  <div class="botones">
+    <button onClick="mostrarLibros()">Todos los libros</button>
+    <button onClick="filtrar('viejo')">Viejos</button>
+    <button onClick="filtrar('nuevo')">Nuevos</button>
+    <button onClick="filtrar('reciente')">Recientes</button>
+  </div>
+
+  <div class="galeria" id="galeriaLibros"></div>
+
+  <footer>
+    <p>¿Tienes dudas o deseas contactarnos?</p>
+    <p><a href="https://biblioteca.com" target="_blank">🌐 biblioteca.com</a></p>
+    <p>© 2025 Biblioteca Nacional</p>
+  </footer>
+
+  <script>
+    const libros = [
+      { titulo: "El Principito", imagen: "elprincipito.jpg", descripcion: "Un pequeño príncipe que viaja por planetas y aprende sobre la vida.", precio: "L250", tipo: "viejo" },
+      { titulo: "Harry Potter", imagen: "harripoter.jpg", descripcion: "El joven mago descubre su destino en Hogwarts.", precio: "L400", tipo: "nuevo" },
+      { titulo: "Dune", imagen: "dune.jpg", descripcion: "Una historia épica en un planeta desértico lleno de intrigas políticas.", precio: "L450", tipo: "nuevo" },
+      { titulo: "It", imagen: "it.jpg", descripcion: "Un grupo de niños enfrenta a una entidad maligna que toma forma de payaso.", precio: "L380", tipo: "reciente" },
+      { titulo: "1984", imagen: "1984.jpg", descripcion: "Una distopía sobre vigilancia y control totalitario.", precio: "L280", tipo: "viejo" },
+      { titulo: "El Hobbit", imagen: "elhobit.jpg", descripcion: "Bilbo emprende una aventura inesperada con enanos y dragones.", precio: "L420", tipo: "nuevo" },
+      { titulo: "Orgullo y Prejuicio", imagen: "orgullo.jpg", descripcion: "Una historia de amor y clases sociales en la Inglaterra del siglo XIX.", precio: "L300", tipo: "viejo" },
+      { titulo: "La Sombra del Viento", imagen: "sombra.jpg", descripcion: "Un joven descubre un libro maldito que cambiará su vida.", precio: "L330", tipo: "reciente" },
+      { titulo: "Don Quijote", imagen: "donquijote.jpg", descripcion: "El caballero de la triste figura y sus aventuras con Sancho Panza.", precio: "L310", tipo: "viejo" },
+      { titulo: "Percy Jackson", imagen: "percy.jpg", descripcion: "Un semidiós moderno lucha contra criaturas mitológicas.", precio: "L370", tipo: "nuevo" },
+      { titulo: "El Código Da Vinci", imagen: "codigo.jpg", descripcion: "Un misterio religioso que recorre Europa en busca de la verdad.", precio: "L400", tipo: "reciente" }
+    ];
+
+    const galeria = document.getElementById("galeriaLibros");
+
+    function mostrarLibros(lista = libros) {
+      galeria.innerHTML = "";
+      lista.forEach(libro => {
+        const div = document.createElement("div");
+        div.className = "libro";
+        div.innerHTML = `
+          <img src="${libro.imagen}" alt="${libro.titulo}">
+          <h3>${libro.titulo}</h3>
+          <p>${libro.precio}</p>
+          <div class="detalle">
+            <p><strong>Descripción:</strong> ${libro.descripcion}</p>
+            <p><strong>Opciones de pago:</strong></p>
+            <ul>
+              <li>💳 Tarjeta de crédito/débito</li>
+              <li>📱 Pago móvil</li>
+              <li>🏦 Transferencia bancaria</li>
+              <li>💵 Efectivo al recoger</li>
+            </ul>
+            <button class="btn-comprar">Comprar ahora</button>
+            <div class="formulario-compra">
+              <p><strong>Ingrese sus datos de pago:</strong></p>
+              <input type="text" placeholder="Nombre del titular" required>
+              <input type="text" placeholder="Número de tarjeta" maxlength="16" required>
+              <input type="month" required>
+              <button class="btn-confirmar">Confirmar compra</button>
+            </div>
+          </div>
+        `;
+        
+        // Al hacer clic en la tarjeta del libro
+        div.addEventListener("click", () => {
+          const detalle = div.querySelector(".detalle");
+          const visible = detalle.style.display === "block";
+          document.querySelectorAll(".detalle").forEach(d => d.style.display = "none");
+          if (!visible) detalle.style.display = "block";
+        });
+
+        // Función del botón "Comprar ahora"
+        div.querySelector(".btn-comprar").addEventListener("click", (event) => {
+          event.stopPropagation();
+          const form = div.querySelector(".formulario-compra");
+          form.style.display = form.style.display === "block" ? "none" : "block";
+        });
+
+        // Función del botón "Confirmar compra"
+        div.querySelector(".btn-confirmar").addEventListener("click", (event) => {
+          event.stopPropagation();
+          alert("✅ Compra confirmada. Gracias por tu compra de '" + libro.titulo + "'.");
+        });
+
+        galeria.appendChild(div);
+      });
+    }
+
+    function filtrar(tipo) {
+      const filtrados = libros.filter(libro => libro.tipo === tipo);
+      mostrarLibros(filtrados);
+    }
+
+    mostrarLibros();
+  </script>
+
+</body>
+</html>
